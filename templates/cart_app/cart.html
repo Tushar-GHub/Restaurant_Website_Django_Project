@@ -1,0 +1,189 @@
+{% extends 'base_templates/base.html' %}
+{% load static %}
+{% block title%}Cart{% endblock title%}
+{% block links %}
+  <!-- 
+    - favicon
+  -->
+  <link rel="shortcut icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+
+  <!-- 
+    - google font link
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Rubik:wght@400;500;600;700&family=Shadows+Into+Light&display=swap"
+    rel="stylesheet">
+  <!-- 
+    - custom css link
+  -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <!-- 
+    - preload images
+  -->
+  <link rel="preload" as="image" href="{% static 'images/hero-banner.png' %}" media="min-width(768px)">
+  <link rel="preload" as="image" href="{% static 'images/hero-banner-bg.png' %}" media="min-width(768px)">
+  <link rel="preload" as="image" href="{% static 'images/hero-bg.png' %}">
+{% endblock links %}
+{% block styles %}
+    <style>
+    .error{
+        color: red;
+        font-weight: bold;
+      }
+    .hero {
+      background-image: url("{% static 'images/hero-bg.jpg' %}");
+      }
+    .section { 
+      background-image: url("{% static 'images/hero-bg.jpg' %}");
+     }
+     .footer-top {
+      background-image: url("{% static 'images/footer-illustration.png' %}")
+     }
+     .section-divider.white::after { 
+      background-image: url("{% static 'images/shape-white.png' %}") 
+    } 
+     .section-divider.gray::after { 
+      background-image: url("{% static 'images/shape-grey.png' %}")
+     } 
+     .search-close-btn{
+      cursor: url("{% static 'images/close.png' %}"), auto;
+     }
+     .login-link{
+      text-decoration: underline;
+      color: darkorange;
+     }
+     .login-link:hover{
+      color: black;
+     }
+  </style>
+{% endblock styles %}
+
+{% block content %}
+    <div id="top">
+      <section class="section food-menu section-divider white promo" id="food-menu">
+        <div class="container">
+          <div style="background-color: whitesmoke;border-radius:10px;">
+            <h1>Your Cart</h1>
+            <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Item Name</th>
+                  <th>Category</th>
+                  <th>Quantity</th>
+                  <th>Price</th>
+                  <th>Remove Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if user.is_authenticated %}
+                {% if cart_items%}
+                    {% for item in cart_items %}
+
+                    <tr>
+                      <td class="table-data"><img src="{{item.food_item.image.url}}" height="60px" width="60px" alt="{{item.food_item.name}}"/></td>
+                      <td class="table-data">{{item.food_item.name}}</td>
+                      <td class="table-data">{{item.food_item.category.category_name}}</td>
+                      <td class="table-data">
+                        <div style="display:flex;gap:7px;">
+                          <div>
+                          <form action="{% url 'increase' item.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit"><i class="fa-solid fa-plus"></i></button>
+                          </form>
+                          </div>
+                          <div><p>{{item.quantity}}</p></div>
+                          <div>
+                          <form action="{% url 'decrease' item.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit"><i class="fa-solid fa-minus"></i></button>
+                          </form>
+                          </div>
+                        </div></td>
+                      <td class="table-data">{% widthratio item.food_item.price 1 item.quantity %}</td>
+                      <td class="table-data">
+                        <form action="{% url 'remove' item.id %}" method="post" >
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-hover" style="margin-left: 35px;">Remove</button>
+                        </form>
+                      </td>
+                    </tr>
+                  
+                    {% endfor %}
+                  {% endif %}
+                {% else %}
+                {% for obj in cart_items %} 
+                  {% for item, quantity in obj.items %}
+                <tr>
+                  <td class="table-data"><img src="{{item.image.url}}" height="50px" width="50px" alt="{{item.name}}"/></td>
+                  <td class="table-data">{{item.name}}</td>
+                  <td class="table-data">{{item.category.category_name}}</td>
+                  <td class="table-data">
+                    <div style="display:flex;gap:7px;">
+                      <div>
+                        <form action="{% url 'increase' item.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit"><i class="fa-solid fa-plus"></i></button>
+                        </form>
+                      </div>
+                      <div><p>{{quantity}}</p></div>
+                      <div>
+                        <form action="{% url 'decrease' item.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit"><i class="fa-solid fa-minus"></i></button>
+                        </form>
+                      </div>
+                    </div></td>
+                  <td class="table-data">{% widthratio item.price 1 quantity %}</td>
+                  <td class="table-data">
+                    <form action="{% url 'remove' item.id %}" method="post" style="padding-inline: 15px;">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-hover">Remove</button>
+                    </form>
+                  </td>
+                </tr> 
+                  {% endfor %}
+                {% endfor %}
+               
+                {% endif %} 
+              </tbody>
+            </table>
+            </div>
+            {% if user.is_authenticated%}
+            {% if not cart_items %}
+              <p style="margin-top: 10px;font-weight: bold">Hey! No items here. Hurry and add some.</p>
+            {% endif %}
+            {% endif %}
+            <p style="text-align: end;margin-right: 80px;margin-bottom: 20px;">total-price:{{total_price}}</p>
+            {% if messages %}
+              <ul class="messages">
+                {% for message in messages %}
+                  <p {% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</p>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            {% if user.is_authenticated %}
+            <div style="display:flex;justify-content: center;align-items: center;">
+              <form action="{% url 'payment' %}" method="post">
+                {% csrf_token %}
+                 {% if cart_items %}
+                <button type="submit" class="custom-btn" style="margin-bottom:15px;">Proceed to payment</button>
+                {% else %}
+                <div></div>
+                {% endif %}
+              </form>
+            </div>
+            {% else %}
+            <p>Login before proceeding to checkout</p>
+            <div>
+              <a href="{% url 'login' %}" class="login-link">Login</a>
+            </div>
+            {% endif %}
+            </div>
+        </div>
+      </section>
+    </div>
+{% endblock %}

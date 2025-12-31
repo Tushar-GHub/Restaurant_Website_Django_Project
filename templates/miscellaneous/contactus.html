@@ -1,0 +1,157 @@
+{% extends "base_templates/base.html" %}
+{% load static %}
+{% block title %}Contact Us{% endblock title %}
+{% block links %}
+       <!-- 
+    - favicon
+  -->
+  <link rel="shortcut icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+
+  <!-- 
+    - google font link
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Rubik:wght@400;500;600;700&family=Shadows+Into+Light&display=swap"
+    rel="stylesheet">
+  <!-- 
+    - custom css link
+  -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <!-- 
+    - preload images
+  -->
+  <link rel="preload" as="image" href="{% static 'images/hero-banner.png' %}" media="min-width(768px)">
+  <link rel="preload" as="image" href="{% static 'images/hero-banner-bg.png' %}" media="min-width(768px)">
+  <link rel="preload" as="image" href="{% static 'images/hero-bg.png' %}">
+{% endblock links%}
+{% block styles %}
+    <style>
+    .hero {
+      background-image: url("{% static 'images/hero-bg.jpg' %}");
+      }
+    .section { 
+      background-image: url("{% static 'images/hero-bg.jpg' %}");
+     }
+     .footer-top {
+      background-image: url("{% static 'images/footer-illustration.png' %}")
+     }
+     .section-divider.white::after { 
+      background-image: url("{% static 'images/shape-white.png' %}") 
+    } 
+     .section-divider.gray::after { 
+      background-image: url("{% static 'images/shape-grey.png' %}")
+     } 
+     .search-close-btn{
+      cursor: url("{% static 'images/close.png' %}"), auto;
+     }
+     .inner-container-1{
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+     }
+     .inner-container-1 div{
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.3);
+      text-align: center;
+      padding: 2rem;
+      height: 300px;
+      width: 300px;
+      color:black;
+
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      align-items: center;
+
+      margin-bottom: 30px;
+     }
+     h5{
+      font-size: 20px;
+     }
+
+     .inner-container-2{
+      background: white;
+      color: black;
+      border-radius: 10px;
+      padding: 20px;
+
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      justify-content: center;
+     }
+
+     .form-fields{
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 10px;
+      margin-bottom: 15px;
+      size: 100%;
+     }
+
+     .form-fields input{
+      border: 1px solid grey;
+      padding: 10px;
+      outline: none;
+     }
+    </style>
+{% endblock styles %}
+{% block content %}
+    <section class="section food-menu section-divider white">
+        <div class="container">
+          <div class="inner-container-1">
+            <div>
+              <i class="fa-solid fa-map-location-dot" style="font-size: 40px;"></i>
+              <h5>Address</h5>
+              <p>SCO :17-18, Sec-10, Chandigarh</p>
+            </div>    
+            <div>
+              <i class="fa-solid fa-envelope" style="font-size: 40px;"></i>
+              <h5>Email for Customer Support</h5>
+              <p>support.Foodie@yopmail.com</p>
+            </div>    
+            <div>
+              <i class="fa-solid fa-envelope" style="font-size: 40px;"></i>
+              <h5>Email for Franchise Enquiry</h5>
+              <p>Foodie@yopmail.com</p>
+            </div>    
+            <div>
+              <i class="fa-solid fa-phone" style="font-size:40px;"></i>
+              <h5>Contact</h5>
+              <p>+91 98881-59222</p>
+            </div>    
+          </div>
+          <div class="inner-container-2">
+            <h5>Contact Us</h5>
+            <form action="" method="post">
+              {% csrf_token %}
+              <div class="form-fields">
+                <div>
+                  <input type="text" name="name" id="firstName" placeholder="Name">
+                </div>
+                <div>
+                  <input type="text" name="lastName" id="lastName" placeholder="Last Name">
+                </div>
+                <div>
+                  <input type="text" name="userContact" id="userContact" placeholder="Contact">
+                </div>
+                <div>
+                  {% if request.user.is_authenticated %}
+                  <input type="text" name="userEmail" id="userEmail" placeholder="Email ID" value="{{request.user.email}}">
+                  {% else %}
+                  <input type="text" name="userEmail" id="userEmail" placeholder="Email ID">
+                  {% endif %}
+                </div>
+              </div>
+              <div>
+                <textarea name="userMessage" id="" placeholder="Write your messages.." style="height:180px;border:1px solid grey;outline: none;padding:15px;margin-bottom:15px;"></textarea>
+              </div>
+              <center><button type="submit" class="custom-btn">Submit</button></center>
+            </form>
+          </div>
+        </div>
+    </section>
+{% endblock content%}

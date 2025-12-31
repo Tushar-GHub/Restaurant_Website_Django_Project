@@ -1,0 +1,173 @@
+{% extends 'base_templates/base.html' %}
+{% load static %}
+    {% block title %}login{% endblock %}
+    
+    {% block links %}
+        <!-- 
+          - favicon
+        -->
+        <link rel="shortcut icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+
+        <!-- 
+          - custom css link
+        -->
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+        <!-- 
+          - google font link
+        -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link
+          href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Rubik:wght@400;500;600;700&family=Shadows+Into+Light&display=swap"
+          rel="stylesheet">
+
+        <!-- 
+          - preload images
+        -->
+        <link rel="preload" as="image" href="{% static 'images/hero-banner.png' %}" media="min-width(768px)">
+        <link rel="preload" as="image" href="{% static 'images/hero-banner-bg.png' %}" media="min-width(768px)">
+        <link rel="preload" as="image" href="{% static 'images/hero-bg.png' %}">
+    {% endblock %}
+    {% block styles%}
+      <style>
+        .error
+        {
+            color: Red;
+            font-weight: bold;
+        }
+
+        .success
+        {
+            color: darkorange;
+            font-weight: bold;
+        }
+        .hero {
+        background-image: url("{% static 'images/hero-bg.jpg' %}");
+        }
+        .section { 
+            background-image: url("{% static 'images/hero-bg.jpg' %}");
+        }
+        .footer-top {
+            background-image: url("{% static 'images/footer-illustration.png' %}")
+        }
+        .section-divider.white::after { 
+          background-image: url("{% static 'images/shape-white.png' %}") 
+        } 
+        .section-divider.gray::after { 
+          background-image: url("{% static 'images/shape-grey.png' %}")
+        } 
+        .search-close-btn{
+          cursor: url("{% static 'images/close.png' %}"), auto;
+        }
+        .ext-links{
+          display: flex;
+          justify-content: space-between;
+        }
+        .ext-links a{
+          color: darkorange;
+          text-decoration: underline;
+        }
+        .ext-links a:hover{
+          color:black;
+        }
+        .form-label
+        {
+          color: white;
+        }
+        .form-container{
+          max-width: 500px;
+          margin:auto;
+        }
+        .form-container .form-outline input{
+          background-color: white;
+          border-radius: 10px;
+          padding: 5px;
+          padding-left: 10px;
+          margin-bottom: 4px;
+        }
+        .form-container .form-outline input:is(:focus){
+          outline-style: solid;
+          outline-color: white;
+          outline-width: medium;
+          outline-offset: 0px;
+        }
+        .form-container .form-outline label{
+          color:white;
+          font-family: 'Rubik', sans-serif;
+        }
+        .form-btn{
+          display: flex;
+          justify-content: center;
+          margin: 10px auto; 
+        }
+        .password-div{
+          display: flex;
+          align-items: center;
+          position: relative;
+        }
+        .eye-icon {
+          position: absolute;
+          right: 10px;
+          cursor: pointer;
+        }
+
+    </style>
+    {% endblock styles %}
+
+  {% block content %}
+    <section class="section section-divider white promo">
+    <div class="container">
+    <center><h3 class="text-center mb-4 mt-4" style="color: darkorange;">LOGIN FORM</h3></center>
+    <div class="form-container">
+      <form action="" method="POST">
+      {% csrf_token %}
+      {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <h3 {% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</h3>
+            {% endfor %}
+        </ul>
+      {% endif %}
+      <!-- Email input -->
+      <div data-mdb-input-init class="form-outline">
+        <label for="emailField" >Email</label>
+        <input type="text" id="emailField" class="form-control form-control-lg" placeholder="Enter E-mail" name="email"/>
+      </div>
+
+      <!-- Password input -->
+      <div data-mdb-input-init class="form-outline">
+        <label for="passwordField" >Password</label>
+        <div class="password-div">
+          <input type="password" id="passwordField" class="form-control form-control-lg" placeholder="Enter Password" name="password"/>
+          <span class="eye-icon" id="togglePassword"><i class="fa-solid fa-eye"></i></span>
+        </div>
+      </div>
+
+      <!-- Submit button -->
+      <div class="form-btn"><button  type="submit" data-mdb-button-init data-mdb-ripple-init class="custom-btn">Sign in</button></div>
+      
+      <div class="ext-links">
+        <a href="{% url 'register' %}" >Register Yourself</a>
+        <a href="{% url 'forgotPassword' %}" >Forgot Password</a>
+      </div>
+
+    </form>
+    </div>
+    </div> 
+    </section>
+  <script>
+const passwordField = document.getElementById("passwordField");
+const togglePassword = document.getElementById("togglePassword");
+
+togglePassword.addEventListener("click", function () {
+  // Toggle the type attribute
+  const type = passwordField.getAttribute("type") === "password" ? "text" : "password";
+  passwordField.setAttribute("type", type);
+
+  // Toggle the eye / eye-slash icon
+  this.querySelector("i").classList.toggle("fa-eye");
+  this.querySelector("i").classList.toggle("fa-eye-slash");
+  });
+  </script>
+  {% endblock %}

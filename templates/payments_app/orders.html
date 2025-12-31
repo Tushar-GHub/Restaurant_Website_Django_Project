@@ -1,0 +1,152 @@
+{% extends "base_templates/base.html" %}
+{% load static %}
+{% block title %}My Orders{% endblock title %}
+{% block links %}
+    <!-- 
+    - favicon
+  -->
+  <link rel="shortcut icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+
+  <!-- 
+    - google font link
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Rubik:wght@400;500;600;700&family=Shadows+Into+Light&display=swap"
+    rel="stylesheet">
+  <!-- 
+    - custom css link
+  -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <!-- 
+    - preload images
+  -->
+  <link rel="preload" as="image" href="{% static 'images/hero-banner.png' %}" media="min-width(768px)">
+  <link rel="preload" as="image" href="{% static 'images/hero-banner-bg.png' %}" media="min-width(768px)">
+  <link rel="preload" as="image" href="{% static 'images/hero-bg.png' %}">
+{% endblock links %}
+{% block styles %}
+    <style>
+    .hero {
+      background-image: url("{% static 'images/hero-bg.jpg' %}");
+      }
+    .section { 
+      background-image: url("{% static 'images/hero-bg.jpg' %}");
+     }
+     .footer-top {
+      background-image: url("{% static 'images/footer-illustration.png' %}")
+     }
+     .section-divider.white::after { 
+      background-image: url("{% static 'images/shape-white.png' %}") 
+    } 
+     .section-divider.gray::after { 
+      background-image: url("{% static 'images/shape-grey.png' %}")
+     } 
+     .search-close-btn{
+      cursor: url("{% static 'images/close.png' %}"), auto;
+     }
+     .order-card-container{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #627e9aff;
+      padding: 10px;
+      min-height: 500px;
+     }
+
+     .details-card{
+      background: white;
+      border-radius: 10px;
+      height: 240px;
+      width: 360px;
+      margin-bottom: 20px;
+      padding: 10px;
+      position: relative;
+      text-align: left;
+     }
+
+     .order-items-container{
+      border-radius: 5px;
+      width: 340px;
+      height: 100px;
+      margin: auto;
+      padding-inline: 10px;
+      margin-bottom: 5px;
+      overflow-y: auto;
+      position: absolute;
+      bottom: 0;
+     }
+
+     .order-items-container ul{
+      display: flex;
+      justify-content: space-between;
+     }
+
+     .pagination{
+      background: white;
+      display: flex;
+      justify-content: center;
+     }
+     .step-links{
+      width: 20%;
+      display: flex;
+      justify-content: space-evenly;
+      /* gap: 5px; */
+     }
+     .step-links a{
+      color: darkcyan;
+      border: 1px solid darkcyan;
+      padding: 2px;
+     }
+    </style>
+{% endblock %}
+{% block content %}
+    <section class="section food-menu section-divider white">
+        <div class="container">
+        <h2 class="h2 section-title">
+          My  <span class="span">Orders</span>
+        </h2>
+          <div class="order-card-container">
+            {% for orders in page_obj %}
+            {% for order_obj, items in orders.items %}
+            {% if order_obj.status == "success" %}
+            <div class="details-card" style="border:3px solid green;">
+            {% else %}
+            <div class="details-card" style="border:3px solid red;">
+            {% endif %}
+            <p>Order_id: {{order_obj.provider_order_id}}</p>
+            <p>Date Ordered: {{order_obj.created_at}}</p>
+            <p>Payment Status: {{order_obj.status|upper}}</p>
+            <p>Total Price:{{order_obj.amount}}</p>
+            <div class="order-items-container">
+              {% for item in items %}
+              <ul>
+                <li style="color:darkcyan;">Item: {{item.food_item.name}}</li>
+                <li style="color: black;">Qty: {{item.quantity}}</li>
+              </ul>
+              {% endfor %}
+            </div><hr>
+            </div>
+            {% endfor %}
+            {% endfor %} 
+          </div>
+
+            <div class="pagination">
+            <span class="step-links">
+              {% if page_obj.has_previous %}
+              <a href="?page=1">&laquo; first</a>
+              <a href="?page={{ page_obj.previous_page_number }}">previous</a>
+              {% endif %}
+                <span class="current">
+                  Page {{ page_obj.number }} of {{page_obj.paginator.num_pages }}.
+                </span>
+
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number}}">next</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}">last &raquo;</a>
+                {% endif %}
+            </span>
+            </div>
+        </div>
+    </section>
+{% endblock content %}

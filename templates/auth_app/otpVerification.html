@@ -1,0 +1,167 @@
+{% extends 'base_templates/base.html' %}
+{% load static %}
+    {% block title %}OTP Verification{% endblock %}
+    
+    {% block links %}
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+        <!-- 
+          - favicon
+        -->
+        <link rel="shortcut icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+
+        <!-- 
+          - custom css link
+        -->
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+        <!-- 
+          - google font link
+        -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link
+          href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Rubik:wght@400;500;600;700&family=Shadows+Into+Light&display=swap"
+          rel="stylesheet">
+
+        <!-- 
+          - preload images
+        -->
+        <link rel="preload" as="image" href="{% static 'images/hero-banner.png' %}" media="min-width(768px)">
+        <link rel="preload" as="image" href="{% static 'images/hero-banner-bg.png' %}" media="min-width(768px)">
+        <link rel="preload" as="image" href="{% static 'images/hero-bg.png' %}">
+    {% endblock %}
+    {% block styles%}
+      <style>
+        .error
+        {
+            color: Red;
+            font-weight: bold;
+        }
+
+        .success
+        {
+            color: green;
+            font-weight: bold;
+        }
+        .hero {
+            background-image: url("{% static 'images/hero-bg.jpg' %}");
+        }
+        .section { 
+            background-image: url("{% static 'images/hero-bg.jpg' %}");
+        }
+        .footer-top {
+            background-image: url("{% static 'images/footer-illustration.png' %}")
+        }
+        .section-divider.white::after { 
+          background-image: url("{% static 'images/shape-white.png' %}") 
+        } 
+        .section-divider.gray::after { 
+          background-image: url("{% static 'images/shape-grey.png' %}")
+        } 
+        .search-close-btn{
+          cursor: url("{% static 'images/close.png' %}"), auto;
+        }
+        .ext-links a{
+          color: darkorange;
+        }
+        .form-label
+        {
+          color: white;
+        }
+        .btn {
+        background-color: var(--bg-color, var(--deep-saffron));
+        color: var(--white);
+        font-family: var(--ff-rubik);
+        font-size: var(--fs-4);
+        font-weight: var(--fw-500);
+        height: var(--height, 45px);
+        padding-inline: var(--padding-inline, 35px);
+        transition: var(--transition-1);
+        }
+
+      .btn-hover {
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+        }
+
+      .btn-hover::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 20px;
+        width: 1px;
+        height: 1px;
+        transform: translate(-50%, 51%) scale(var(--scale, 1));
+        border-radius: 50%;
+        background-color: var(--rich-black-fogra-29);
+        z-index: -1;
+        transition: var(--transition-2);
+        }
+
+      .btn-hover:is(:hover, :focus)::after { --scale: 500; }
+
+    </style>
+    {% endblock styles %}
+
+  {% block content %}
+    <section class="section section-divider white promo">
+    <div class="container">
+    <div class="text-center"><h2>Verify OTP</h2></div>
+        <form action="" method="POST" class=".dflex mx-auto" style="max-width: 550px;">
+            {% csrf_token %}
+            <div class="mb-2">
+                <label for="otp_text" class="form-label">Enter OTP</label>
+                <input type="text" name="otp_text" id="otp_text" class="form-control form-control-lg"/>
+            </div>
+            <div id="exp-timer" class="mb-2" style="color: white;">
+                <span style="color: white;">OTP  expires in </span><span id="timer" style="color:white;"></span><span class="ms-2" style="color: white;">.Option to resend OTP will be available shortly.</span>
+            </div>
+            <div>
+                <input type="submit" value="Verify" class="btn btn-success btn-block mb-2"/>
+                <a href="{% url 'resendOtp' user.id %}" class="btn btn-dark btn-block mb-2" id="resend-otp" style="visibility: hidden;">Resend OTP</a>
+            </div>
+            {% if messages %}
+                <ul class="messages">
+                    {% for message in messages %}
+                    <p {% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</p>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </form>
+        
+    </div> 
+        <script>
+        document.getElementById("timer").innerHTML = "{{time_data.minutes}}" + ":" + "{{time_data.seconds}}";
+        startTimer()
+        
+        function startTimer()
+        {   
+            var presentTime = document.getElementById("timer").innerHTML;
+            var timeArray = presentTime.split(/[:]+/);
+            var m = timeArray[0];
+            var s = checkSecond((Math.floor(timeArray[1]) - 1)); 
+            if(s==59){m=m-1}
+            if(m>1 || (m==0 && s<15))
+            {
+                document.getElementById("resend-otp").style="visibility: visible"
+            }
+            if(m<0 || m>5){
+                document.getElementById("exp-timer").innerHTML="Verification Time Expired."
+                return
+            }
+
+            document.getElementById("timer").innerHTML = m + ":" + s;
+            setTimeout(startTimer, 1000);
+        }
+
+        function checkSecond(sec)
+        {
+            if(sec<10 && sec >=0 ) {sec="0" + sec};
+            if(sec<0){sec="59"};
+            return sec
+        }
+    </script>
+    </section>
+  
+  {% endblock %}

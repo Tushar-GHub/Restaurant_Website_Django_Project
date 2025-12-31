@@ -1,0 +1,201 @@
+{% extends 'base_templates/base.html' %}
+{% load static %}
+  {% block links %}
+  <!-- 
+    - favicon
+  -->
+  <link rel="shortcut icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+
+  <!-- 
+    - google font link
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Rubik:wght@400;500;600;700&family=Shadows+Into+Light&display=swap"
+    rel="stylesheet">
+
+  <!-- 
+    - preload images
+  -->
+  <link rel="preload" as="image" href="{% static 'images/hero-banner.png' %}" media="min-width(768px)">
+  <link rel="preload" as="image" href="{% static 'images/hero-banner-bg.png' %}" media="min-width(768px)">
+  <link rel="preload" as="image" href="{% static 'images/hero-bg.png' %}">
+
+  <!-- 
+    - custom css link
+  -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+  {% endblock %}
+
+  {% block styles %}
+    <style>
+    .hero {
+        background-image: url("{% static 'images/hero-bg.jpg' %}");
+      }
+    .section { 
+        background-image: url("{% static 'images/hero-bg.jpg' %}");
+     }
+    .footer-top {
+        background-image: url("{% static 'images/footer-illustration.png' %}")
+     }
+    .section-divider.white::after { 
+      background-image: url("{% static 'images/shape-white.png' %}") 
+    } 
+    .section-divider.gray::after { 
+      background-image: url("{% static 'images/shape-grey.png' %}")
+     } 
+    .search-close-btn{
+      cursor: url("{% static 'images/close.png' %}"), auto;
+     }
+  </style>
+  {% endblock styles %}
+
+{% block content %}
+    <div id="top">
+      <section class="section food-menu section-divider white promo" id="food-menu">
+        <div class="container">
+          <!-- <div><form action="" method="GET">
+            <div class="filters">
+              <select id="category-names" style="background: initial;" name="price">
+                <option value="">All Prices</option>
+              {% for food in food_item %}
+                <option value="{{food.price}}">{{food.price}}</option>
+              {% endfor %}
+              </select>
+              <select id="veg-or-not" style="background: initial;" name="veg-or-not">
+                <option value="">All</option>
+                <option value="True">Veg</option>
+                <option value="False">Non-veg</option>
+              </select>
+              <button type="submit" class="btn" value="Filter">Filter</button>
+            </div>
+          </form>
+        </div> -->
+          <p class="section-subtitle">Popular Dishes</p>
+          {% for food in food_item %}
+            {% if forloop.first %}
+          <h2 class="h2 section-title">
+            Our Delicious <span class="span">{{food.category.category_name}}s</span>
+          </h2>
+            {% endif %}
+          {% endfor %}
+
+          <p class="section-text">
+            Food is any substance consumed to provide nutritional support for an organism.
+          </p>
+
+
+          <ul class="food-menu-list">
+            {% for food in food_items %}
+            <li>
+              <div class="food-menu-card">
+
+                <div class="card-banner">
+                  {% if food.image %}
+                  <img src="{{food.image.url}}" width="300" height="300" loading="lazy"
+                    alt="Fried Chicken Unlimited" class="w-100">
+                  {% else %}
+                  <img src="{% static 'images/food-menu-1.png' %}" width="300" height="300" loading="lazy"
+                    alt="Fried Chicken Unlimited" class="w-100">
+                  {% endif %}
+                  <div class="veg-nonveg-symbol">
+                    {% if food.is_veg %}
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="10" fill="none" stroke="green" stroke-width="2"/>
+                    <path d="M12 5L19 19H5L12 5Z" fill="green"/>
+                    </svg>
+                    {% else %}
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="1" y="1" width="22" height="22" stroke="#b3311d" stroke-width="2"/>
+                    <path d="M12 4L4 20H20L12 4Z" fill="#b3311d"/>
+                    </svg>
+                    {% endif %}
+                  </div>
+                  {% if food in cartitems %}
+                  {% include "food_app/add_success.html" %}
+                  {% else %}
+                  <form hx-post="{% url 'addItems' food.id %}" hx-target="this" hx-swap="outerHTML">
+                    {% csrf_token %}
+                    <button type="submit" class="btn food-menu-btn">Add to Cart</button> 
+                  </form>
+                  {% endif %}
+                  
+                </div>
+
+                <div class="wrapper">
+                  <p class="category">{{food.category.category_name}}</p>
+
+                  <!-- <div class="rating-wrapper">
+                    <ion-icon name="star"></ion-icon>
+                    <ion-icon name="star"></ion-icon>
+                    <ion-icon name="star"></ion-icon>
+                    <ion-icon name="star"></ion-icon>
+                    <ion-icon name="star"></ion-icon>
+                  </div> -->
+                </div>
+
+
+                <h3 class="h3 card-title">{{food.name}}</h3>
+
+                <div class="price-wrapper">
+
+                  <p class="price-text">Price:</p>
+
+                  <data class="price">Rs.{{food.price}}</data>
+
+                  <del class="del" value="69.00">Rs.{{food.price}}</del>
+
+                </div>
+
+              </div>
+            </li>
+            {% endfor %}
+            <!-- <li>
+              <div class="food-menu-card">
+
+                <div class="card-banner">
+                  <img src="{% static 'images/food-menu-2.png' %}" width="300" height="300" loading="lazy"
+                    alt="Burger King Whopper" class="w-100">
+
+                  <div class="badge">-10%</div>
+
+                  <button class="btn food-menu-btn">Order Now</button>
+                </div>
+
+                <div class="wrapper">
+                  <p class="category">Noddles</p>
+
+                  <div class="rating-wrapper">
+                    <ion-icon name="star"></ion-icon>
+                    <ion-icon name="star"></ion-icon>
+                    <ion-icon name="star"></ion-icon>
+                    <ion-icon name="star"></ion-icon>
+                    <ion-icon name="star"></ion-icon>
+                  </div>
+                </div>
+
+                <h3 class="h3 card-title">Burger King Whopper</h3>
+
+                <div class="price-wrapper">
+
+                  <p class="price-text">Price:</p>
+
+                  <data class="price" value="29.00">$29.00</data>
+
+                  <del class="del">$39.00</del>
+
+                </div>
+
+              </div>
+            </li> -->
+
+          </ul>
+
+
+        </div>
+      </section>
+    </div>
+    
+{% endblock %}

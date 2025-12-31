@@ -1,0 +1,57 @@
+{% extends "base_templates/base.html" %}
+{% load static %}
+{% block title %}About Us{% endblock title %}
+{% block links %}
+       <!-- 
+    - favicon
+  -->
+  <link rel="shortcut icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+
+  <!-- 
+    - google font link
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Rubik:wght@400;500;600;700&family=Shadows+Into+Light&display=swap"
+    rel="stylesheet">
+  <!-- 
+    - custom css link
+  -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <!-- 
+    - preload images
+  -->
+  <link rel="preload" as="image" href="{% static 'images/hero-banner.png' %}" media="min-width(768px)">
+  <link rel="preload" as="image" href="{% static 'images/hero-banner-bg.png' %}" media="min-width(768px)">
+  <link rel="preload" as="image" href="{% static 'images/hero-bg.png' %}">
+{% endblock links%}
+{% block styles %}
+    <style>
+    .hero {
+      background-image: url("{% static 'images/hero-bg.jpg' %}");
+      }
+    .section { 
+      background-image: url("{% static 'images/hero-bg.jpg' %}");
+     }
+     .footer-top {
+      background-image: url("{% static 'images/footer-illustration.png' %}")
+     }
+     .section-divider.white::after { 
+      background-image: url("{% static 'images/shape-white.png' %}") 
+    } 
+     .section-divider.gray::after { 
+      background-image: url("{% static 'images/shape-grey.png' %}")
+     } 
+     .search-close-btn{
+      cursor: url("{% static 'images/close.png' %}"), auto;
+     }
+    </style>
+{% endblock styles %}
+{% block content %}
+    <section class="section food-menu section-divider white">
+        <div class="container">
+
+        </div>
+    </section>
+{% endblock content%}

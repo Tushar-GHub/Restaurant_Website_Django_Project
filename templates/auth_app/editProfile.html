@@ -1,0 +1,297 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <style>
+        :root{
+        --deep-saffron: hsl(32, 100%, 59%);
+        }
+
+        body {
+            background-image: url("{% static 'images/hero-bg.jpg'%}")
+        }
+
+        .form-control:focus {
+            box-shadow: none;
+            border-color: #BA68C8
+        }
+
+        .profile-button {
+            background: darkorange;
+            box-shadow: none;
+            border: none
+        }
+
+        .profile-button:hover {
+            background: var(--deep-saffron)
+        }
+
+        .profile-button:focus {
+            background: darkorange;
+            box-shadow: none
+        }
+
+        .profile-button:active {
+            background: black;
+            color: white;
+            box-shadow: none
+        }
+
+        .back:hover {
+            color: #682773;
+            cursor: pointer
+        }
+
+        .labels {
+            font-size: 11px
+        }
+
+        .add-experience:hover {
+            background: #BA68C8;
+            color: #fff;
+            cursor: pointer;
+            border: solid 1px #BA68C8;
+        }
+
+        .error
+        {
+            color: red;
+            font-size: 16px;
+        }
+
+        .messages{
+            background: white;
+            border: 2px solid grey;
+            border-radius: 5px;
+            position: absolute;
+            top: 580px;
+            left: 265px;
+
+            padding: 10px;
+        }
+        .emailModal-overlay{
+            background: rgba(0,0,0,0.7);
+            width: 100%;
+            height: 100%;
+            position: fixed;
+            top:0;
+            bottom: 0;
+            left: 0;
+            right: 0;
+        }
+        .changeEmail-modal{
+            position: absolute;
+            top: 390px;
+            left: 240px;
+
+            background: #fff;
+            border: 3px solid grey;
+            border-radius: 10px;
+            
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .modal-contents input{
+            width: 100%;
+            margin-bottom: 5px;
+            padding: 2px 0 2px 8px;
+            border: 1px solid grey;
+            border-radius: 5px;
+        }
+        .modal-contents input:focus{
+            outline: 2px solid grey;
+        }
+        .modal-contents button{
+            display: inline-block;
+            /* max-width: 100px; */
+            margin: auto;
+            border: none;
+            border-radius: 5px; 
+            background: darkorange;
+            color: white;
+            padding: 6px 12px;   
+            font-size: 16px; 
+        }
+        .modal-contents button:hover {
+            background: var(--deep-saffron)
+        }
+        .close{
+            margin-right: 5px;
+            text-align: right;
+            font-size: 20px;
+            font-weight: bold;
+            color: grey;
+        }
+        .close:hover{
+            cursor: pointer;
+        }
+        .hide{
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container rounded bg-white mt-5 mb-5">
+        <div class="row">
+            <div class="col-md-6 border-right">
+                <div class="d-flex flex-column align-items-center text-center p-3 py-5">
+                    {% if user.profile.profile_image %}
+                    <img class="rounded-circle mt-5" width="150px" height="150px" src="{{user.profile.profile_image.url}}">
+                    {% else %}
+                    <img class="rounded-circle mt-5" width="150px" src="{% static 'images/avatar.png' %}">
+                    {% endif %}
+                    <!--<a href="#" class="btn btn-secondary btn-sm">Edit</a>-->
+                    <span class="font-weight-bold">{{user.first_name}}</span>
+                    <span class="text-black-50">{{user.email}} <span><button id="edit-email" class="edit-email"><i class="fa-solid fa-pencil"></i></button></span></span>
+                        {% if password %}
+                        <div class="emailModal-overlay hide" id="myModal">  
+                        <div class="changeEmail-modal"> 
+                            <span class="close" id="close-btn">&times;</span>
+                            <div data-modal-header><h4>Update user Email</h4></div>
+                              <div class="modal-contents">
+                                <form action="{% url 'editEmail' user.id %}" method="POST">
+                                    {% csrf_token %}
+                                  <input type="password" name="password" id="updateEmail" placeholder="Enter Current password"/>
+                                  <button type="submit">Submit</button>
+                                </form>
+                              </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if email %}
+                        <div class="emailModal-overlay ">  
+                        <div class="changeEmail-modal"> 
+                            <span class="close" id="close-btn">&times;</span>
+                            <div data-modal-header><h4>Update user Email</h4></div>
+                            <form action="{% url 'editEmail' user.id %}" method="POST">
+                                {% csrf_token %}
+                              <div class="modal-contents">
+                                  <input type="email" name="updateEmail" id="updateEmail" placeholder="Enter New Email"/>
+                                  <button type="submit" id="postButton">Send OTP</button>
+                              </div>
+                            </form>
+                        </div>
+                        </div>
+                        {% endif %}
+                        {% if otp %}
+                        <div class="emailModal-overlay">
+                            <div class="changeEmail-modal">
+                                <span class="close" id="close-btn">&times;</span>
+                                <div data-modal-header><h4>Update user Email</h4></div>
+                                <div class="modal-contents">
+                                    <form action="{% url 'editEmail' user.id %}" method="POST">
+                                      {% csrf_token %}
+                                      <input type="hidden" name="updateEmail" value="{{new_email}}" />
+                                      <input type="text" name="new-email-otp" placeholder="OTP for new email">
+                                      <button type="submit">Verify</button>
+                                      <span id="exp-timer"><p id="timer"></p></span>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                  {% if messages %}
+                    <ul class="messages">
+                    {% for message in messages %}
+                    <p {% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</p>
+                    {% endfor %}
+                    </ul>
+                  {% endif %}
+                </div>
+            </div>
+        <div class="col-md-6 border-right">
+            <div class="p-3 py-5">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="text-right">Customize Profile</h4>
+                </div>
+                <form action="" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="row mt-2">
+                    <div class="col-md-6"><label id="name" class="labels">First Name</label><input type="text" class="form-control" placeholder="first name" name="firstName" value="{{user.first_name}}"></div>
+                    <div class="col-md-6"><label class="labels">Last Name</label><input type="text" class="form-control" placeholder="last name"  name ="lastName" value="{{user.last_name}}" ></div>
+                </div>
+                <div class="row mt-2">
+                    <div><label class="labels">Bio</label><textarea name="bio" placeholder="enter your Bio" value="" class="form-control">{{user.profile.bio}}</textarea></div>
+                    <div class="col-md-12"><label class="labels">Mobile Number</label><input type="text" class="form-control" name="phoneNo" placeholder="enter phone number" value="{{user.phone_no}}"></div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-6"><label class="labels">City</label><input type="text" class="form-control" name="city" placeholder="enter your city" value="{{user.profile.city}}"></div>
+                    <div class="col-md-6"><label class="labels">State</label><input type="text" class="form-control" name="state" placeholder="enter your state" value="{{user.profile.state}}"></div>
+                </div>
+                <div class="row mt-2">
+                    <div><label class="labels">Change Profile Image</label><input type="file" name="profileImg" class="form-control" value="{{user.profile.profile_image}}"></div>
+                </div>
+                <div class="mt-5 text-center"><input type="submit" class="btn btn-primary profile-button" value="Save Profile"></div>
+                <div class="mt-2 text-center"><a href="{% url 'profile' user.id%}">Back to Profile</a></div>
+            </div>
+
+        </div>
+        <div class="text-center mb-2">
+
+            <p>If you want to update certain details, then change only those details and save.</p>
+        </div>   
+        </div>
+
+    </form>
+</div>
+</div>
+</div>
+
+<script>
+
+    const modal = document.getElementById("myModal");
+    const openModalBtn = document.getElementById("edit-email");
+    const closeButton = document.getElementById("close-btn");
+
+    openModalBtn.addEventListener("click", () => {
+        modal.classList.remove('hide');
+    });
+
+    closeButton.addEventListener("click", () => {
+        modal.classList.add('hide');
+    });
+
+</script>
+{% if otp %}
+    <script>
+        document.getElementById("timer").innerHTML = "{{time_data.minutes}}" + ":" + "{{time_data.seconds}}";
+        startTimer()
+        
+        function startTimer()
+        {   
+            var presentTime = document.getElementById("timer").innerHTML;
+            var timeArray = presentTime.split(/[:]+/);
+            var m = timeArray[0];
+            var s = checkSecond((Math.floor(timeArray[1]) - 1)); 
+            if(s==59){m=m-1}
+            if(m>1 || (m==0 && s<15))
+            {
+                document.getElementById("resend-otp").style="visibility: visible"
+            }
+            if(m<0 || m>5){
+                document.getElementById("exp-timer").innerHTML="Verification Time Expired."
+                return
+            }
+
+            document.getElementById("timer").innerHTML = m + ":" + s;
+            setTimeout(startTimer, 1000);
+        }
+
+        function checkSecond(sec)
+        {
+            if(sec<10 && sec >=0 ) {sec="0" + sec};
+            if(sec<0){sec="59"};
+            return sec
+        }
+    </script>
+{% endif %}
+</body>
+</html>
